@@ -1,0 +1,500 @@
+/* ═══════════════════════════════════════════════════════════════
+   styles.css — Trigonometry Learning App
+   Dark scientific instrument theme.
+   Palette: navy background · cyan accents · purple/violet secondary
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Fonts ─────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Syne:wght@600;700&display=swap');
+
+/* ── CSS Variables ──────────────────────────────────────────────── */
+:root {
+  --bg:           #0a0f1e;
+  --bg-panel:     #0e1428;
+  --bg-surface:   #141c35;
+  --bg-hover:     #1a2444;
+  --border:       rgba(0, 212, 255, 0.12);
+  --border-hover: rgba(0, 212, 255, 0.30);
+
+  --cyan:         #00d4ff;
+  --cyan-dim:     rgba(0, 212, 255, 0.55);
+  --violet:       #a78bfa;
+  --emerald:      #34d399;
+  --amber:        #f59e0b;
+  --rose:         #f87171;
+
+  --text:         #cdd6f4;
+  --text-muted:   #6b7a9e;
+  --text-dim:     #3a4565;
+
+  --toolbar-w:    56px;
+  --sidebar-w:    300px;
+  --status-h:     32px;
+  --radius:       8px;
+  --radius-sm:    4px;
+
+  --font-mono:    'Fira Code', 'Courier New', monospace;
+  --font-ui:      'Syne', system-ui, sans-serif;
+
+  --transition:   0.15s ease;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout grid ────────────────────────────────────────────────── */
+body {
+  display: grid;
+  grid-template-columns: var(--toolbar-w) 1fr var(--sidebar-w);
+  grid-template-rows: 1fr var(--status-h);
+  grid-template-areas:
+    "toolbar  canvas  sidebar"
+    "toolbar  status  sidebar";
+}
+
+/* ── Toolbar ────────────────────────────────────────────────────── */
+#toolbar {
+  grid-area: toolbar;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 4px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#toolbar::-webkit-scrollbar { display: none; }
+
+/* Divider in toolbar */
+.tool-divider {
+  width: 32px;
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
+}
+
+/* Each toolbar button */
+.tool-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  position: relative;
+}
+
+.tool-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.tool-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--cyan);
+}
+
+.tool-btn.active {
+  background: rgba(0, 212, 255, 0.08);
+  border-color: var(--cyan-dim);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.15);
+}
+
+.tool-btn.danger:hover {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--rose);
+}
+
+/* Tooltip */
+.tool-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  z-index: 100;
+}
+.tool-btn:hover::after { opacity: 1; }
+
+/* ── Canvas area ────────────────────────────────────────────────── */
+#canvas-wrap {
+  grid-area: canvas;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#main-canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* ── Status bar ─────────────────────────────────────────────────── */
+#status-bar {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-warn {
+  color: var(--amber) !important;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────── */
+#sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Sidebar tabs */
+.sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-tab {
+  flex: 1;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+  border-bottom: 2px solid transparent;
+}
+
+.sidebar-tab:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.sidebar-tab.active {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+  background: rgba(0, 212, 255, 0.04);
+}
+
+/* Sidebar panel body */
+.sidebar-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.sidebar-panel::-webkit-scrollbar { width: 4px; }
+.sidebar-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.hidden { display: none !important; }
+
+/* Section within sidebar */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-title {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Shape select dropdown */
+#shape-select {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a9e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+#shape-select:focus {
+  border-color: var(--cyan-dim);
+  box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+}
+
+/* Known value rows */
+#known-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.known-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.known-row label {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.known-row input[type="number"] {
+  width: 80px;
+  padding: 5px 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+.known-row input[type="number"]::-webkit-outer-spin-button,
+.known-row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.known-row input[type="number"]:focus {
+  border-color: var(--cyan-dim);
+  box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+}
+.known-row input[type="number"]:not(:placeholder-shown) {
+  border-color: rgba(52, 211, 153, 0.4);
+  color: var(--emerald);
+}
+
+/* Unknowns list */
+#unknown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.unknown-btn {
+  width: 100%;
+  padding: 7px 12px;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.unknown-btn::before {
+  content: '?';
+  font-weight: 700;
+  color: var(--violet);
+  font-size: 13px;
+}
+.unknown-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+/* Use measured values button */
+#btn-use-measured {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+  letter-spacing: 0.02em;
+}
+#btn-use-measured:hover {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+/* Hint text */
+.hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ── Steps panel ────────────────────────────────────────────────── */
+#steps-output {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Step cards are generated by steps.js; we style the containers here */
+.step-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: fadeSlideIn 0.2s ease both;
+  border-left-width: 3px;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-num {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.step-rule {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.step-desc {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.step-formula {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(0,0,0,0.2);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+  word-break: break-word;
+}
+
+.step-result {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-top: 2px;
+}
+
+/* Rule-colour accents for left border (defined here so steps.js
+   can use class names without needing to know about CSS variables) */
+.rule-angleSum        { border-left-color: var(--cyan);    }
+.rule-pythagoras      { border-left-color: var(--violet);  }
+.rule-soh             { border-left-color: var(--amber);   }
+.rule-cah             { border-left-color: #2dd4bf;        }
+.rule-toa             { border-left-color: #facc15;        }
+.rule-inverseSoh,
+.rule-inverseCah,
+.rule-inverseToa      { border-left-color: var(--rose);    }
+.rule-lawSines        { border-left-color: #f472b6;        }
+.rule-lawCosines      { border-left-color: var(--violet);  }
+.rule-rectOpposite,
+.rule-rectAngle       { border-left-color: #2dd4bf;        }
+.rule-rectDiag,
+.rule-sqDiag          { border-left-color: #facc15;        }
+.rule-sqSides,
+.rule-sqAngle         { border-left-color: var(--emerald); }
+
+/* ── Scrollbar (global) ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+/* ── Utility ────────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
